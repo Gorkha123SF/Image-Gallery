@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>upload Image</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f6fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: white;
+      margin-top: 40px;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .container h2 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    input, button {
+      margin: 10px 0;
+      padding: 10px;
+      width: 90%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #addBtn {
+      background: #007BFF;
+      color: white;
+      border: none;
+    }
+
+    #addBtn:hover {
+      background: #0056b3;
+    }
+
+    #logoutBtn {
+      background: #dc3545;
+      color: white;
+      border: none;
+    }
+
+    #logoutBtn:hover {
+      background: #a71d2a;
+    }
+
+    #todoList {
+      margin-top: 20px;
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f1f1;
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    li img {
+      max-width: 50px;
+      max-height: 50px;
+      border-radius: 4px;
+    }
+
+    .deleteBtn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .deleteBtn:hover {
+      background: #a71d2a;
+    }
+
+    /* Custom Logout Modal */
+    .logout-modal {
+      display: none; /* hidden by default */
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logout-box {
+      background: white;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 320px;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .logout-box h3 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .logout-box button {
+      margin: 8px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+
+    .confirmBtn {
+      background: #dc3545;
+      color: white;
+    }
+
+    .confirmBtn:hover {
+      background: #a71d2a;
+    }
+
+    .cancelBtn {
+      background: #6c757d;
+      color: white;
+    }
+
+    .cancelBtn:hover {
+      background: #5a6268;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📤 Admin Panel - Upload Images</h2>
+    <input type="text" id="title" placeholder="Enter image title">
+    <input type="file" id="imageInput" accept="image/*">
+    <button id="addBtn" onclick="addImage()">Add Image</button>
+    <button id="logoutBtn" onclick="openLogoutModal()">Logout</button>
+    <p id="message"></p>
+  </div>
+
+  <ul id="todoList"></ul>
+
+  <!-- Custom Logout Modal -->
+  <div id="logoutModal" class="logout-modal">
+    <div class="logout-box">
+      <h3>Are you sure you want to logout?</h3>
+      <button class="confirmBtn" onclick="confirmLogout()">Yes, Logout</button>
+      <button class="cancelBtn" onclick="closeLogoutModal()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const todoList = document.getElementById("todoList");
+    const message = document.getElementById("message");
+    let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+    renderList();
+
+    function addImage() {
+      const title = document.getElementById("title").value.trim();
+      const imageInput = document.getElementById("imageInput");
+      const file = imageInput.files[0];
+
+      if (!title || !file) {
+        message.textContent = "⚠️ Please enter a title and select an image.";
+        message.style.color = "red";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const todo = { title, img: e.target.result };
+        todos.push(todo);
+        localStorage.setItem("todos", JSON.stringify(todos));
+        renderList();
+        message.textContent = "✅ Image successfully added!";
+        message.style.color = "green";
+        document.getElementById("title").value = "";
+        imageInput.value = "";
+      };
+      reader.onerror = function() {
+        message.textContent = "❌ Upload failed. Please try again.";
+        message.style.color = "red";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderList() {
+      todoList.innerHTML = "";
+      todos.forEach((todo, index) => {
+        const li = document.createElement("li");
+
+        const img = document.createElement("img");
+        img.src = todo.img;
+
+        const span = document.createElement("span");
+        span.textContent = todo.title;
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.className = "deleteBtn";
+        delBtn.onclick = () => deleteImage(index);
+
+        li.appendChild(img);
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        todoList.appendChild(li);
+      });
+    }
+
+    function deleteImage(index) {
+      todos.splice(index, 1);
+      localStorage.setItem("todos", JSON.stringify(todos));
+      renderList();
+    }
+
+    // Open and Close Logout Modal
+    function openLogoutModal() {
+      document.getElementById("logoutModal").style.display = "flex";
+    }
+
+    function closeLogoutModal() {
+      document.getElementById("logoutModal").style.display = "none";
+    }
+
+    function confirmLogout() {
+      window.location.href = "index.html"; // Redirect to client page
+    }
+  </script>
+</body>
+</html>

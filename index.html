@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stored image</title>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe6f2, #e6f2ff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 30px;
+      color: #ff66a3;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Search Bar */
+    #searchBar {
+      padding: 10px;
+      width: 280px;
+      border: 2px solid #ff99c2;
+      border-radius: 25px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    #searchBar:focus {
+      border-color: #ff66a3;
+      box-shadow: 0 0 8px rgba(255,102,163,0.4);
+    }
+
+    /* Admin Access Box */
+    #adminAccess {
+      background: white;
+      padding: 18px 28px;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      margin: 20px 0;
+      border: 2px dashed #ffb3d9;
+    }
+
+    #adminAccess h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: #d63384;
+    }
+
+    #adminAccess button {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+      background: #ff66a3;
+      color: white;
+      transition: 0.3s;
+    }
+
+    #adminAccess button:hover {
+      background: #ff3385;
+      transform: scale(1.07);
+    }
+
+    /* Image Grid */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    li {
+      background: white;
+      padding: 12px;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    li:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+    }
+
+    li img {
+      max-width: 150px;
+      max-height: 150px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    li img:hover {
+      transform: scale(1.1) rotate(2deg);
+    }
+
+    .caption {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      text-align: center;
+    }
+
+    /* Image Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.8);
+    }
+
+    .modal-content {
+      margin: 5% auto;
+      display: block;
+      max-width: 80%;
+      max-height: 80%;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(255,255,255,0.8);
+    }
+
+    /* Login Modal (Fully Fixed) */
+    .login-modal {
+      display: none; /* HIDDEN until clicked */
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-box {
+      background: white;
+      padding: 25px 30px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 300px;
+      border: 2px solid #ff99c2;
+    }
+
+    .login-box h3 {
+      margin-bottom: 15px;
+      color: #d63384;
+    }
+
+    .login-box input {
+      width: 90%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 2px solid #ffcce6;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .login-box button {
+      background: #ff66a3;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-box button:hover {
+      background: #ff3385;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1> Image Gallery </h1>
+
+  <input type="text" id="searchBar" placeholder="Search by title...">
+
+  <!-- Admin Access -->
+  <div id="adminAccess">
+    <h2>🔑 Admin Control</h2>
+    <button onclick="openLogin()">Login as Admin</button>
+  </div>
+
+  <ul id="todoList"></ul>
+
+  <!-- Image Preview Modal -->
+  <div id="imageModal" class="modal">
+    <img class="modal-content" id="modalImg">
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="login-modal">
+    <div class="login-box">
+      <h3>Admin Login</h3>
+      <input type="password" id="adminPassword" placeholder="Enter Password">
+      <br>
+      <button onclick="adminLogin()">Login</button>
+    </div>
+  </div>
+
+  <script>
+    const todoList = document.getElementById("todoList");
+    const modal = document.getElementById("imageModal");
+    const modalImg = document.getElementById("modalImg");
+    const searchBar = document.getElementById("searchBar");
+
+    const loginModal = document.getElementById("loginModal");
+    const adminPasswordInput = document.getElementById("adminPassword");
+
+    let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+    renderList();
+
+    function renderList(filter = "") {
+      todoList.innerHTML = "";
+      todos.forEach((todo) => {
+        if (filter && !todo.title.toLowerCase().includes(filter.toLowerCase())) return;
+
+        const li = document.createElement("li");
+
+        const img = document.createElement("img");
+        img.src = todo.img;
+        img.onclick = () => showModal(todo.img);
+
+        const caption = document.createElement("div");
+        caption.className = "caption";
+        caption.textContent = todo.title;
+
+        li.appendChild(img);
+        li.appendChild(caption);
+        todoList.appendChild(li);
+      });
+    }
+
+    function showModal(src) {
+      modal.style.display = "block";
+      modalImg.src = src;
+    }
+
+    window.onclick = (event) => {
+      if (event.target === modal) modal.style.display = "none";
+      if (event.target === loginModal) loginModal.style.display = "none";
+    };
+
+    function openLogin() {
+      loginModal.style.display = "flex"; // Shows only when clicked
+      adminPasswordInput.value = "";
+      adminPasswordInput.focus();
+    }
+
+    function adminLogin() {
+      const password = adminPasswordInput.value;
+      if (password === "Mizo123") {
+        window.location.href = "upload.html";
+      } else {
+        alert("❌ Incorrect password!");
+      }
+    }
+
+    adminPasswordInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") adminLogin();
+    });
+
+    searchBar.addEventListener("input", (e) => {
+      renderList(e.target.value);
+    });
+  </script>
+
+</body>
+</html>
